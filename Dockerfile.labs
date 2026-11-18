@@ -1,0 +1,22 @@
+# ml-labs: образ Open WebUI с нашим интерфейсом (вкладки лабораторных).
+#
+# Собирается только фронтенд (SvelteKit) — так же, как в официальном Dockerfile.
+# Бэкенд берётся из официального образа той же версии, поэтому версия
+# OWUI_VERSION должна совпадать с тегом, от которого сделана ветка labs.
+#
+#   docker build -f Dockerfile.labs -t ml-labs-webui .
+ARG OWUI_VERSION=v0.13.3
+
+######## фронтенд ########
+FROM node:22-alpine3.20 AS build
+WORKDIR /app
+RUN apk add --no-cache git
+COPY package.json package-lock.json ./
+RUN ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci --force
+COPY . .
+ENV APP_BUILD_HASH=ml-labs
+RUN npm run build && find build -type f -name '*.map' -delete
+
+######## официальный бэкенд + наш фронтенд ########
+FROM ghcr.io/open-webui/open-webui:${OWUI_VERSION}
+COPY --from=build /app/build /app/build

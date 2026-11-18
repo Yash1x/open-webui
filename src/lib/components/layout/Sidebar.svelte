@@ -96,6 +96,7 @@
 	import SearchModal from './SearchModal.svelte';
 	import FolderModal from './Sidebar/Folders/FolderModal.svelte';
 	import PinnedModelList from './Sidebar/PinnedModelList.svelte';
+	import LabsList from './Sidebar/LabsList.svelte'; // ml-labs
 	import PinnedNoteList from './Sidebar/PinnedNoteList.svelte';
 	import CalendarIcon from './Sidebar/icons/Calendar.svelte';
 	import ClockIcon from './Sidebar/icons/Clock.svelte';
@@ -242,6 +243,7 @@
 	let showCreateFolderModal = false;
 
 	let showPinnedModels = true;
+	let showLabs = true; // ml-labs
 	let showPinnedNotes = false;
 	let showChannels = false;
 	$: channelGroups = [
@@ -1486,6 +1488,16 @@
 							{/each}
 						</div>
 					</div>
+
+					<!-- ml-labs: вкладки лабораторных работ -->
+					<SidebarSection
+						id="sidebar-labs"
+						bind:open={showLabs}
+						name="Лабораторные"
+						dragAndDrop={false}
+					>
+						<LabsList bind:selectedChatId />
+					</SidebarSection>
 
 					{#if $visiblePinnedModels.length > 0}
 						<SidebarSection
