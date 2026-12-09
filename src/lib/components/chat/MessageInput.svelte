@@ -7,6 +7,7 @@
 	} from '$lib/utils/contextUsage';
 	import { resolveLocalizedFunction } from '$lib/utils/localizedContent';
 	import { functions as localizedFunctions } from '$lib/stores';
+	import { LABS } from '$lib/labs'; // ml-labs
 	import DOMPurify from 'dompurify';
 	import { toast } from 'svelte-sonner';
 
@@ -179,6 +180,8 @@
 
 	export let atSelectedModel: Model | undefined = undefined;
 	export let selectedModels: string[];
+	// ml-labs: в чате лабы вместо выбора модели — название лабы, без лишних настроек
+	$: labTitle = selectedModels?.length === 1 ? (LABS.find((l) => l.model === selectedModels[0])?.title ?? null) : null;
 	export let multipleModels = true;
 	export let onModelSelect: (models: string[]) => void = () => {};
 	export let chatFiles: any[] = [];
@@ -2939,6 +2942,12 @@
 
 								<div class="self-end flex space-x-1 mr-1 min-w-0 gap-[0.03125rem]">
 									<div class="flex min-w-0 max-w-[10rem] items-center sm:max-w-[13rem]">
+										{#if labTitle}
+											<span
+												class="truncate rounded-lg px-2 py-1 text-[0.8125rem] font-medium text-gray-700 dark:text-gray-200"
+												title="Модель лабы фиксирована"
+											>{labTitle}</span>
+										{:else}
 										<ModelSelector
 											bind:this={modelSelector}
 											multipleEnabled={multipleModels}
@@ -2949,13 +2958,16 @@
 											align="end"
 											triggerClassName="items-center gap-1.5 rounded-lg pl-2 pr-1.5 py-1 text-[0.8125rem] font-normal text-gray-600 transition-colors duration-100 hover:bg-gray-50/40 hover:text-gray-700 dark:text-gray-300 dark:hover:bg-gray-800/40 dark:hover:text-gray-200"
 										/>
+										{/if}
 									</div>
+									{#if !labTitle}
 									<ModelControls
 										selectedModels={selectedModelIds}
 										bind:chatFiles
 										bind:params
 										{onParamChange}
 									/>
+									{/if}
 
 									{#if isActive && (history.messages[history.currentId]?.user_id ?? $_user?.id) === $_user?.id && prompt === '' && files.length === 0}
 										<div class=" flex items-center">
