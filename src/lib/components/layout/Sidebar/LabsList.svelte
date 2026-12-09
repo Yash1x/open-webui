@@ -38,6 +38,18 @@
 					<span class="shrink-0 w-4 text-center" aria-hidden="true">{lab.icon}</span>
 					<span class="text-[0.8125rem] leading-5 line-clamp-1">{lab.title}</span>
 				</a>
+			{:else if lab.href}
+				<a
+					class="grow flex items-center gap-2 rounded-xl px-2 py-[0.4375rem] transition hover:bg-gray-100 dark:hover:bg-gray-900"
+					href={lab.href}
+					target="_blank"
+					rel="noopener"
+					title="Откроется в новой вкладке"
+				>
+					<span class="shrink-0 w-4 text-center" aria-hidden="true">{lab.icon}</span>
+					<span class="text-[0.8125rem] leading-5 line-clamp-1">{lab.title}</span>
+					<span class="ml-auto text-[0.6875rem] text-gray-400">↗</span>
+				</a>
 			{:else}
 				<div
 					class="grow flex items-center gap-2 rounded-xl px-2 py-[0.4375rem] text-gray-400 dark:text-gray-600 cursor-not-allowed"
