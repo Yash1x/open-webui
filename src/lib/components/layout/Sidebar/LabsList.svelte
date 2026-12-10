@@ -21,7 +21,7 @@
 </script>
 
 <div class="mt-0.5 pb-1.5" role="list" aria-label="Лабораторные работы">
-	{#each LABS as lab (lab.id)}
+	{#each LABS.filter((l) => l.href) as lab (lab.id)}
 		{@const ready = lab.model && available.has(lab.model)}
 		<div class="flex text-gray-800 dark:text-gray-200" role="listitem">
 			{#if ready}

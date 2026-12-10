@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { LABS } from '$lib/labs'; // ml-labs
 	import { toast } from 'svelte-sonner';
 	import { v4 as uuidv4 } from 'uuid';
 	import Sortable from 'sortablejs';
@@ -117,7 +118,7 @@
 	import MoreHorizontalIcon from './Sidebar/icons/MoreHorizontal.svelte';
 	import MobileSwipePanel from '../common/MobileSwipePanel.svelte';
 
-	const DEFAULT_PINNED_ITEMS = ['notes', 'workspace'];
+	const DEFAULT_PINNED_ITEMS = ['notes']; // ml-labs: без «Рабочего пространства»
 
 	let scrollTop = 0;
 
@@ -367,6 +368,7 @@
 
 	$: initSelectedFolderChats($selectedFolder as SelectedSidebarFolder);
 
+	let labHomeRedirected = false;
 	const initFolders = async () => {
 		if ($config?.features?.enable_folders === false) {
 			return;
@@ -380,6 +382,23 @@
 				return [];
 			})
 		]);
+		// ml-labs: каждая лаба — папка; создаём недостающие, модель лабы выбирается в папке сама
+		const missingLabs = LABS.filter(
+			(lab) => lab.model && !folderList.some((f) => !f.parent_id && f.name === lab.title)
+		);
+		for (const lab of missingLabs) {
+			const created = await createNewFolder(localStorage.token, {
+				name: lab.title,
+				data: { model_ids: [lab.model] },
+				meta: { ml_lab: lab.id }
+			}).catch(() => null);
+			if (created) folderList.push(created);
+		}
+		if (!labHomeRedirected && window.location.pathname === '/' && !window.location.search) {
+			labHomeRedirected = true;
+			const first = folderList.find((f) => !f.parent_id && f.name === LABS[0].title);
+			if (first) goto(`/folders/${first.id}`);
+		}
 		_folders.set(folderList.sort((a, b) => b.updated_at - a.updated_at));
 
 		sharedFolders = sharedFolderList;
@@ -1400,7 +1419,7 @@
 					}}
 				>
 					<div class="pb-1">
-						<div class="px-1 flex justify-center text-gray-700 dark:text-gray-300">
+						{#if false}<div class="px-1 flex justify-center text-gray-700 dark:text-gray-300">
 							<a
 								id="sidebar-new-chat-button"
 								class="group grow flex items-center space-x-2 rounded-xl px-2 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-900 transition outline-none"
@@ -1419,7 +1438,7 @@
 
 								<HotkeyHint name="newChat" className=" hover-reveal " />
 							</a>
-						</div>
+						</div>{/if}
 
 						<div class="px-1 flex justify-center text-gray-700 dark:text-gray-300">
 							<button
@@ -1490,14 +1509,14 @@
 					</div>
 
 					<!-- ml-labs: вкладки лабораторных работ -->
-					<SidebarSection
+					{#if false}<SidebarSection
 						id="sidebar-labs"
 						bind:open={showLabs}
 						name="Лабораторные"
 						dragAndDrop={false}
 					>
 						<LabsList bind:selectedChatId />
-					</SidebarSection>
+					</SidebarSection>{/if}
 
 					{#if $visiblePinnedModels.length > 0}
 						<SidebarSection
@@ -1565,11 +1584,7 @@
 						<SidebarSection
 							id="sidebar-folders"
 							bind:open={showFolders}
-							name={$i18n.t('Folders')}
-							onAdd={() => {
-								showCreateFolderModal = true;
-							}}
-							onAddLabel={$i18n.t('New Folder')}
+							name="Лабораторные"
 							on:drop={async (e) => {
 								const { type, id, item } = e.detail;
 
@@ -1613,10 +1628,11 @@
 									initChatList();
 								}}
 							/>
+							<LabsList bind:selectedChatId />
 						</SidebarSection>
 					{/if}
 
-					<SidebarSection
+					{#if false}<SidebarSection
 						id="sidebar-chats"
 						name={$i18n.t('Chats')}
 						on:change={async (e) => {
@@ -1918,7 +1934,7 @@
 								{/if}
 							</div>
 						</div>
-					</SidebarSection>
+					</SidebarSection>{/if}
 				</div>
 
 				<div class="px-1 pt-1 pb-1.5 sticky bottom-0 z-10 -mt-2 sidebar">

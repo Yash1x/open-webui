@@ -30,7 +30,6 @@
 				class="w-full my-2"
 				src={videoSrc.replaceAll('&amp;', '&')}
 				title={$i18n.t('Video player')}
-				autoplay={videoSrc.includes('/media/')}
 				playsinline
 				frameborder="0"
 				referrerpolicy="strict-origin-when-cross-origin"
