@@ -252,7 +252,7 @@
 		$channels.filter((channel) => channel.type === 'group'),
 		$channels.filter((channel) => channel.type === 'dm')
 	].filter((group) => group.length > 0);
-	let showFolders = false;
+	let showFolders = true; // ml-labs: лабы всегда раскрыты
 	let showSharedFolders = false;
 	let showChatsMenu = false;
 
@@ -1582,7 +1582,7 @@
 
 					{#if $config?.features?.enable_folders && ($user?.role === 'admin' || ($user?.permissions?.features?.folders ?? true))}
 						<SidebarSection
-							id="sidebar-folders"
+							id="sidebar-labs-folders"
 							bind:open={showFolders}
 							name="Лабораторные"
 							on:drop={async (e) => {
